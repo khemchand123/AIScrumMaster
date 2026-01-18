@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: aiscrum-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - aiscrum-network
+
+  backend:
+    build: ./backend
+    container_name: aiscrum-backend
+    ports:
+      - "6060:6060"
+    environment:
+      - SPRING_DATA_MONGODB_URI=mongodb://mongodb:27017/aiscrum
+    depends_on:
+      - mongodb
+    networks:
+      - aiscrum-network
+
+  frontend:
+    build: ./frontend
+    container_name: aiscrum-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - aiscrum-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  aiscrum-network:
+    driver: bridge
